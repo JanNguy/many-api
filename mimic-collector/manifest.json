@@ -1,0 +1,18 @@
+
+{
+    "manifest_version": 3,
+    "name": "Mimic Connector",
+    "version": "0.1.0",
+    "description": "Network capture connector for Mimic.",
+    "permissions": [
+        "debugger",
+        "activeTab"
+    ],
+    "action": {
+        "default_popup": "popup/popup.html",
+        "default_title": "Mimic Connector"
+    },
+    "background": {
+        "service_worker": "background.js"
+    }
+}
