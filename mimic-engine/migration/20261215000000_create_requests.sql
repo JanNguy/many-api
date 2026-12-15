@@ -1,0 +1,7 @@
+CREATE TABLE requests (
+    id INTEGER PRIMARY KEY,
+    method TEXT NOT NULL,
+    url TEXT NOT NULL,
+    status INTEGER,
+    timestamp TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

@@ -1,6 +1,7 @@
 import { getDom } from "./core/dom.js";
 import { createStatusView } from "./ui/status.js";
 import { createLogsView } from "./ui/logsView.js";
+import { createCategorySummary } from "./ui/categorySummary.js";
 import { createSettingsView } from "./ui/settingsView.js";
 import { createCaptureHandlers } from "./handlers/captureHandlers.js";
 import { bindListeners } from "./listeners/index.js";
@@ -16,17 +17,22 @@ async function main() {
         search: dom.logSearch
     });
 
+    const categorySummary = createCategorySummary(dom.categorySummary);
+
     const settings = await loadSettings();
     const settingsView = createSettingsView(dom, settings, (next) =>
         logsView.applySettings(next)
     );
+
+    settingsView.checkConnection().catch(() => {});
 
     const handlers = createCaptureHandlers({
         statusView,
         countEl: dom.countEl,
         dom,
         logsView,
-        settingsView
+        settingsView,
+        categorySummary
     });
 
     bindListeners(dom, handlers);

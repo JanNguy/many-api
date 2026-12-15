@@ -1,6 +1,6 @@
-const MAX_BODY_PREVIEW = 2000;
+import { classify } from "../../shared/classification.js";
 
-function shortUrl(url) {
+const MAX_BODY_PREVIEW = 2000;function shortUrl(url) {
     try {
         const parsed = new URL(url);
         return `${parsed.host}${parsed.pathname}${parsed.search}`;
@@ -62,12 +62,14 @@ class LogEntry {
         this.clockEl = span("log-clock", formatClock(capture.request?.wallTime));
         this.methodEl = span("log-method", capture.method);
         this.statusEl = span("log-status");
+        this.catEl = span("log-cat");
         this.urlEl = span("log-url", shortUrl(capture.url));
         this.timeEl = span("log-time");
         summary.append(
             this.clockEl,
             this.methodEl,
             this.statusEl,
+            this.catEl,
             this.urlEl,
             this.timeEl
         );
@@ -122,6 +124,11 @@ class LogEntry {
             this.statusEl.dataset.status = "pending";
         }
 
+        const category = classify(this.capture);
+        this.catEl.textContent = category.label;
+        this.catEl.dataset.cat = category.id;
+        this.catEl.title = `${category.decisionLabel} — ${category.reason}`;
+
         this.timeEl.textContent =
             timing?.totalMs != null ? `${timing.totalMs} ms` : "";
     }
@@ -156,7 +163,12 @@ function metaBlock(capture) {
         `total: ${capture.timing?.totalMs ?? "—"} ms`
     ].join("  ·  ");
 
-    wrap.append(title, timing);
+    const category = classify(capture);
+    const classification = document.createElement("div");
+    classification.className = "detail-meta";
+    classification.textContent = `classification: ${category.label} — ${category.decisionLabel} (${category.reason})`;
+
+    wrap.append(title, timing, classification);
 
     const phases = capture.chronology ?? [];
     if (phases.length) {
@@ -332,8 +344,16 @@ export function createLogsView(elements) {
     }
 
     function isVisible(capture) {
-        if (settings && settings.types[capture.type] === false) {
-            return false;
+        const category = classify(capture);
+
+        if (settings) {
+            if (settings.categories?.[category.id] === false) {
+                return false;
+            }
+
+            if (settings.types?.[capture.type] === false) {
+                return false;
+            }
         }
 
         if (!search) return true;

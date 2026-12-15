@@ -5,6 +5,7 @@ import {
     startCapture,
     stopCapture
 } from "./actions.js";
+import { checkEngine } from "./engine.js";
 
 async function handleMessage(message) {
     switch (message.action) {
@@ -20,6 +21,8 @@ async function handleMessage(message) {
             return getCaptures(message.tabId);
         case "CLEAR_CAPTURES":
             return clearCaptures(message.tabId);
+        case "CHECK_ENGINE":
+            return checkEngine(message.engineUrl);
         default:
             return { success: false, error: `Unknown action: ${message.action}` };
     }

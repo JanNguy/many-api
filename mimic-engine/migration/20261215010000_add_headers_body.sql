@@ -1,0 +1,2 @@
+ALTER TABLE requests ADD COLUMN headers TEXT;
+ALTER TABLE requests ADD COLUMN body TEXT;

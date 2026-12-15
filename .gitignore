@@ -1,0 +1,32 @@
+# macOS
+.DS_Store
+
+# Node / pnpm
+node_modules/
+npm-debug.log*
+pnpm-debug.log*
+.npm/
+.pnpm-store/
+
+# Rust
+target/
+**/*.rs.bk
+
+# SQLite (runtime data)
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Environment / secrets
+.env
+.env.*
+*.pem
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

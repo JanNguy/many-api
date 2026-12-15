@@ -10,7 +10,8 @@ export function createCaptureHandlers({
     countEl,
     dom,
     logsView,
-    settingsView
+    settingsView,
+    categorySummary
 }) {
     let pollTimer = null;
     let capturing = false;
@@ -101,6 +102,7 @@ export function createCaptureHandlers({
         }
 
         logsView.clear();
+        categorySummary.update([]);
         countEl.textContent = "0 req";
     }
 
@@ -119,6 +121,7 @@ export function createCaptureHandlers({
             const captures = result?.captures ?? [];
 
             countEl.textContent = `${captures.length} req`;
+            categorySummary.update(captures);
             logsView.render(captures, settings());
         } catch (err) {
             console.warn("[Mimic] refresh failed:", err);

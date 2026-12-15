@@ -7,6 +7,7 @@ import {
 import { getRequestPostData, getResponseBody } from "../debugger.js";
 import { buildTiming, pushEvent } from "../timing.js";
 import { updateBadge } from "../badge.js";
+import { sendEvent } from "../engine.js";
 
 function mergeHeaders(target, extra) {
     if (!extra) return target;
@@ -23,6 +24,7 @@ register("Network.requestWillBeSent", (tabId, params) => {
         url: params.request.url,
         method: params.request.method,
         type: params.type,
+        documentURL: params.documentURL,
         request: {
             headers: params.request.headers ?? {},
             postData: params.request.postData ?? null,
@@ -122,9 +124,11 @@ register("Network.loadingFinished", async (tabId, params) => {
             // request body unavailable
         }
     }
+
+    await sendEvent(entry);
 });
 
-register("Network.loadingFailed", (tabId, params) => {
+register("Network.loadingFailed", async (tabId, params) => {
     const entry = getEntry(tabId, params.requestId);
     if (!entry) return;
 
@@ -138,4 +142,6 @@ register("Network.loadingFailed", (tabId, params) => {
     };
 
     entry.timing = buildTiming(entry, params.timestamp);
+
+    await sendEvent(entry);
 });

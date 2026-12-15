@@ -202,6 +202,41 @@ body {
     text-align: right;
 }
 
+.engine-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.engine-input {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    background: #fbfbfc;
+}
+
+.engine-input:focus {
+    outline: 2px solid rgba(37, 99, 235, 0.25);
+    border-color: var(--primary);
+}
+
+.engine-status {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.engine-status[data-state="ok"] {
+    color: var(--ok);
+}
+
+.engine-status[data-state="error"] {
+    color: var(--error);
+}
+
 .search {
     width: 100%;
     padding: 7px 10px;
@@ -357,3 +392,69 @@ body {
     color: var(--muted);
     text-align: center;
 }
+
+.log-cat {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 5px;
+    white-space: nowrap;
+    background: #eef1f5;
+    color: var(--muted);
+}
+
+.log-cat[data-cat="api"],
+.cat-count[data-cat="api"] {
+    background: #e8f0fe;
+    color: #2563eb;
+}
+
+.log-cat[data-cat="documents"],
+.cat-count[data-cat="documents"] {
+    background: #eef2f6;
+    color: #475569;
+}
+
+.log-cat[data-cat="assets"],
+.cat-count[data-cat="assets"] {
+    background: #f1eafe;
+    color: #7c3aed;
+}
+
+.log-cat[data-cat="thirdParty"],
+.cat-count[data-cat="thirdParty"] {
+    background: #fdf3e3;
+    color: #b45309;
+}
+
+.log-cat[data-cat="failed"],
+.cat-count[data-cat="failed"] {
+    background: #fdeaea;
+    color: #dc2626;
+}
+
+.category-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.cat-count {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #eef1f5;
+    color: var(--muted);
+    cursor: default;
+}
+
+.chip-cat {
+    font-weight: 600;
+}
+
+.chip-cat[data-cat="api"] { border-color: #c7dbfb; }
+.chip-cat[data-cat="documents"] { border-color: #dbe3ea; }
+.chip-cat[data-cat="assets"] { border-color: #e0d3fb; }
+.chip-cat[data-cat="thirdParty"] { border-color: #f3ddb5; }
+.chip-cat[data-cat="failed"] { border-color: #f6c9c9; }

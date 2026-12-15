@@ -4,7 +4,8 @@ export const ACTION = Object.freeze({
     STOP: "STOP",
     STATUS: "STATUS",
     GET_CAPTURES: "GET_CAPTURES",
-    CLEAR_CAPTURES: "CLEAR_CAPTURES"
+    CLEAR_CAPTURES: "CLEAR_CAPTURES",
+    CHECK_ENGINE: "CHECK_ENGINE"
 });
 
 export const STATUS = Object.freeze({

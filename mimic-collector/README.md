@@ -23,6 +23,9 @@ mimic-collector/
 │       ├── index.js
 │       ├── network.js
 │       └── registry.js
+├── shared/
+│   ├── classification.js
+│   └── engine.js
 └── popup/
     ├── popup.html
     ├── popup.js               point d'entrée du popup
@@ -41,7 +44,8 @@ mimic-collector/
     │   ├── settingsView.js
     │   └── logsView.js
     ├── services/
-    │   └── captureService.js
+    │   ├── captureService.js
+    │   └── engineService.js
     ├── handlers/
     │   └── captureHandlers.js
     └── listeners/
@@ -56,16 +60,18 @@ mimic-collector/
 | --- | --- |
 | `popup.js` | Bootstrap : récupère le DOM, monte les vues (statut, paramètres, logs), instancie les handlers, branche les listeners et lance `init()`. |
 | `constants.js` | Constantes partagées : actions de message (`ACTION`), libellés de statut (`STATUS`), regex `NO_RECEIVER`. |
-| `settings.js` | Paramètres par défaut (`DEFAULT_SETTINGS`) + persistance via `chrome.storage.local` (`loadSettings` / `saveSettings`). |
+| `settings.js` | Paramètres par défaut (`DEFAULT_SETTINGS` : types + catégories + `engineUrl`) + persistance via `chrome.storage.local` (`loadSettings` / `saveSettings`). |
 | `state.js` | État partagé du popup : `tabId` de l'onglet actif (`getTabId` / `setTabId`). |
 | `core/dom.js` | Récupère et valide les éléments DOM requis (`getDom`), lève une erreur si absents. |
 | `core/messaging.js` | Transport vers le background : `sendToBackground` avec retry sur « receiver absent ». |
-| `core/tabs.js` | `getActiveTabId` : interroge `chrome.tabs` pour l'onglet actif de la fenêtre courante. |
+| `core/tabs.js` | `getActiveTabId` : interroge `chrome.tabs` pour l'onglet actif (`lastFocusedWindow`, fallback `currentWindow`). |
 | `utils/async.js` | Utilitaires asynchrones génériques (`sleep`). |
 | `ui/status.js` | Vue du statut : `createStatusView(statusEl)` expose `set(text, state)` (pill colorée). |
-| `ui/settingsView.js` | Formulaire Paramètres : filtres de types, auto-scroll, max logs, clear — persiste à chaque changement. |
-| `ui/logsView.js` | Liste **chronologique** de logs : tri/insertion par heure de départ, colonne horodatage, filtre type/recherche, détail dépliable (headers, body, chronologie). |
+| `ui/settingsView.js` | Formulaire Paramètres : **URL de l'engine** + bouton *Tester* (vérifie `/health`), filtres de types + **catégories de classification**, auto-scroll, max logs, clear — persiste à chaque changement. |
+| `ui/logsView.js` | Liste **chronologique** de logs : tri/insertion par heure de départ, horodatage, **badge de classification**, filtre type/recherche, détail dépliable. |
+| `ui/categorySummary.js` | Récapitulatif des compteurs par catégorie (API, Documents, Assets, Third-party, Failed). |
 | `services/captureService.js` | Couche service : envoie `START` / `STOP` / `STATUS` / `GET_CAPTURES` au background. |
+| `services/engineService.js` | Vérifie la connexion à l'engine (`CHECK_ENGINE` → `/health`) via le background. |
 | `handlers/captureHandlers.js` | Orchestration du popup : `init`, `onStart`, `onStop`, polling des captures, mise à jour du compteur et des logs. |
 | `listeners/index.js` | Branchement des évènements DOM (`click` start/stop) sur les handlers. |
 
@@ -74,7 +80,8 @@ mimic-collector/
 | Fichier | Responsabilité |
 | --- | --- |
 | `background.js` | Point d'entrée : initialise le routeur de messages, les listeners d'interception et reprend les sessions actives (`resumeCaptures`). |
-| `background/messaging.js` | Routeur `chrome.runtime.onMessage` → `handleMessage` (`PING`, `START`, `STOP`, `STATUS`, `GET_CAPTURES`, `CLEAR_CAPTURES`). |
+| `background/messaging.js` | Routeur `chrome.runtime.onMessage` → `handleMessage` (`PING`, `START`, `STOP`, `STATUS`, `GET_CAPTURES`, `CLEAR_CAPTURES`, `CHECK_ENGINE`). |
+| `background/engine.js` | Client engine : lit `engineUrl` dans `chrome.storage.local`, vérifie `/health` (cache court) et poste chaque requête capturée sur `POST /api/v1/event`. |
 | `background/actions.js` | Actions métier : `startCapture`, `stopCapture`, `getStatus`, `getCaptures`, `clearCaptures`, `resumeCaptures`. |
 | `background/debugger.js` | Wrappers `chrome.debugger` : `attach`, `detach`, `sendCommand`, `enableNetwork`, `getResponseBody`, `getRequestPostData`, `isAttached`. |
 | `background/captures.js` | Store par onglet + suivi des onglets actifs (`ensureCapture`, `getEntry`, `clearRequests`, `isActive`, `markActive`, `restoreActive` via `chrome.storage.session`, `listCaptures`). |
@@ -83,6 +90,25 @@ mimic-collector/
 | `background/interception/index.js` | Listeners `chrome.debugger.onEvent` / `onDetach` : dispatch vers le registre, nettoyage à la déconnexion. |
 | `background/interception/network.js` | Handlers des évènements CDP `Network.*` : construit le paquet (headers, body, chronologie). |
 | `background/interception/registry.js` | Registre `method → handler` (`register` / `getHandler`) : point d'extension pour l'interception. |
+
+### Shared
+
+| Fichier | Responsabilité |
+| --- | --- |
+| `shared/classification.js` | Couche de classification pure : `classify(capture)` renvoie une catégorie (`api`, `documents`, `assets`, `thirdParty`, `failed`) avec sa décision (`À analyser`, `Ignorer`, `À classifier`, `À conserver`) et une raison. |
+| `shared/engine.js` | Constantes engine : `SETTINGS_KEY`, `DEFAULT_ENGINE_URL` (`http://127.0.0.1:8765`), normalisation d'URL et chemins `/health` + `/api/v1/event`. |
+
+### Catégories de classification
+
+| Catégorie | Décision | Contenu |
+| --- | --- | --- |
+| API | À analyser | application/json, XHR, Fetch, endpoints API. |
+| Documents | Ignorer pour l'inférence | HTML, navigation, documents. |
+| Assets | Ignorer pour l'inférence | CSS, JS, images, fonts, SVG. |
+| Third-party | À classifier | Analytics, publicités, trackers. |
+| Failed | À conserver | Requêtes échouées, erreurs réseau. |
+
+Ordre de résolution : `failed` → tracker connu / cross-site → documents → assets → api.
 
 ## Modèle de paquet capturé
 
@@ -122,6 +148,18 @@ Chaque requête interceptée est stockée avec cette forme (accessible via l'act
   `Network.getRequestPostData`.
 - **Chronologie** : `chronology` (jalons avec décalage `offsetMs` depuis le départ)
   et `timing` (`ttfbMs`, `totalMs`, `timing` CDP détaillé).
+
+## Intégration engine
+
+Le popup configure l'URL de l'engine (par défaut `http://127.0.0.1:8765`) et
+vérifie la connexion via `GET /health` (au chargement, au clic sur *Tester* et à
+chaque changement d'URL). Côté background, `background/engine.js` vérifie aussi
+`/health` avant l'envoi puis poste chaque requête finalisée (`loadingFinished` /
+`loadingFailed`) sur `POST /api/v1/event`.
+
+Le payload envoyé est l'entrée capturée telle quelle, complétée par `method`,
+`url` et `status` à la racine — compatible avec les champs lus par
+`mimic-engine/src/main.rs` (`method`, `url`, `response.status`).
 
 ## Ajouter une interception de paquets
 

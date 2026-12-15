@@ -30,8 +30,20 @@
                 </div>
                 <div class="settings">
                     <div class="setting-group">
+                        <span class="setting-label">URL de l'engine</span>
+                        <div class="engine-row">
+                            <input type="url" id="setting-engine-url" class="engine-input" placeholder="http://127.0.0.1:8765" spellcheck="false" autocomplete="off">
+                            <button type="button" id="engine-test" class="btn btn-tiny">Tester</button>
+                        </div>
+                        <span id="engine-status" class="engine-status" data-state="idle">○ Non vérifié</span>
+                    </div>
+                    <div class="setting-group">
                         <span class="setting-label">Types capturés</span>
                         <div id="type-filters" class="chips"></div>
+                    </div>
+                    <div class="setting-group">
+                        <span class="setting-label">Classification des requêtes</span>
+                        <div id="category-filters" class="chips"></div>
                     </div>
                     <label class="setting-row">
                         <span>Auto-scroll des logs</span>
@@ -53,6 +65,7 @@
                     <h2>Logs</h2>
                     <button id="clear-logs" class="btn btn-tiny">Clear</button>
                 </div>
+                <div id="category-summary" class="category-summary"></div>
                 <input id="log-search" class="search" type="search" placeholder="Filtrer par URL ou méthode…">
                 <div id="logs" class="logs"></div>
                 <p id="logs-empty" class="empty">Aucune requête capturée.</p>

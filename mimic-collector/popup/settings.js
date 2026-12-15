@@ -1,4 +1,10 @@
-const STORAGE_KEY = "mimic.settings";
+import { CATEGORY_ORDER } from "../shared/classification.js";
+import {
+    DEFAULT_ENGINE_URL,
+    SETTINGS_KEY
+} from "../shared/engine.js";
+
+const STORAGE_KEY = SETTINGS_KEY;
 
 export const DEFAULT_SETTINGS = Object.freeze({
     types: {
@@ -12,9 +18,13 @@ export const DEFAULT_SETTINGS = Object.freeze({
         Media: true,
         Other: true
     },
+    categories: Object.fromEntries(
+        CATEGORY_ORDER.map((id) => [id, true])
+    ),
     autoScroll: true,
     maxLogs: 200,
-    clearOnStart: true
+    clearOnStart: true,
+    engineUrl: DEFAULT_ENGINE_URL
 });
 
 export const TYPE_OPTIONS = Object.keys(DEFAULT_SETTINGS.types);
@@ -26,7 +36,11 @@ export async function loadSettings() {
     return {
         ...DEFAULT_SETTINGS,
         ...saved,
-        types: { ...DEFAULT_SETTINGS.types, ...(saved.types ?? {}) }
+        types: { ...DEFAULT_SETTINGS.types, ...(saved.types ?? {}) },
+        categories: {
+            ...DEFAULT_SETTINGS.categories,
+            ...(saved.categories ?? {})
+        }
     };
 }
 
