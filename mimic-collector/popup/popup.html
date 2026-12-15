@@ -1,20 +1,64 @@
 <!DOCTYPE html>
 
-<html>
+<html lang="fr">
     <head>
         <meta charset="utf-8">
         <title>Mimic</title>
         <link href="style.css" rel="stylesheet">
     </head>
     <body>
-        <p>salam</p>
+        <header class="app-header">
+            <span class="brand">Mimic</span>
+            <span id="status" class="status-pill" data-state="idle">○ Disconnected</span>
+        </header>
 
-        <p id="status">○ Disconnected</p>
+        <main class="app-body">
+            <section class="card">
+                <div class="card-header">
+                    <h2>Capture</h2>
+                    <span id="count" class="count">0 req</span>
+                </div>
+                <div class="controls">
+                    <button id="start" class="btn btn-primary">Start capture</button>
+                    <button id="stop" class="btn btn-ghost" disabled>Stop capture</button>
+                </div>
+            </section>
 
-        <button id="start">Start capture</button>
-        <button id="stop">Stop capture</button>
+            <section class="card">
+                <div class="card-header">
+                    <h2>Paramètres</h2>
+                </div>
+                <div class="settings">
+                    <div class="setting-group">
+                        <span class="setting-label">Types capturés</span>
+                        <div id="type-filters" class="chips"></div>
+                    </div>
+                    <label class="setting-row">
+                        <span>Auto-scroll des logs</span>
+                        <input type="checkbox" id="setting-autoscroll">
+                    </label>
+                    <label class="setting-row">
+                        <span>Effacer les logs au démarrage</span>
+                        <input type="checkbox" id="setting-clear">
+                    </label>
+                    <label class="setting-row">
+                        <span>Nombre max de logs</span>
+                        <input type="number" id="setting-maxlogs" min="10" max="1000" step="10" value="200">
+                    </label>
+                </div>
+            </section>
 
+            <section class="card">
+                <div class="card-header">
+                    <h2>Logs</h2>
+                    <button id="clear-logs" class="btn btn-tiny">Clear</button>
+                </div>
+                <input id="log-search" class="search" type="search" placeholder="Filtrer par URL ou méthode…">
+                <div id="logs" class="logs"></div>
+                <p id="logs-empty" class="empty">Aucune requête capturée.</p>
+            </section>
+        </main>
 
-        <script src="popup.js"></script>
+        <script type="module" src="popup.js"></script>
     </body>
 </html>

@@ -6,13 +6,15 @@
     "description": "Network capture connector for Mimic.",
     "permissions": [
         "debugger",
-        "activeTab"
+        "activeTab",
+        "storage"
     ],
     "action": {
         "default_popup": "popup/popup.html",
         "default_title": "Mimic Connector"
     },
     "background": {
-        "service_worker": "background.js"
+        "service_worker": "background.js",
+        "type": "module"
     }
 }
